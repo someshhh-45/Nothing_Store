@@ -33,12 +33,14 @@ public class SellerListingController {
     private final AuthUtil auth;
     private final DomainEvents events;
     private final Path uploadDirectory;
+    private final CloudImageStorage cloudImages;
 
     public SellerListingController(ProductRepo products, CategoryRepo categories, AuthUtil auth,
                                    DomainEvents events,
-                                   @Value("${nothing.upload.dir:/app/product-uploads}") String uploadDirectory) {
+                                   @Value("${nothing.upload.dir:/app/product-uploads}") String uploadDirectory, CloudImageStorage cloudImages) {
         this.products=products;this.categories=categories;this.auth=auth;this.events=events;
         this.uploadDirectory=Path.of(uploadDirectory);
+        this.cloudImages=cloudImages;
     }
 
     public record CreateListing(
@@ -196,11 +198,15 @@ public class SellerListingController {
         String format="image/png".equals(type)?"png":"jpg";
         String filename=UUID.randomUUID().toString().toLowerCase(Locale.ROOT)+"."+format;
         try{
-            Files.createDirectories(uploadDirectory);
-            Path target=uploadDirectory.resolve(filename);
-            if(!ImageIO.write(image,format,target.toFile()))
-                throw new IOException("No image encoder available");
-            p.setImage("/uploads/"+filename);
+            if(cloudImages.enabled()) {
+                p.setImage(cloudImages.upload(image,format,filename));
+            } else {
+                Files.createDirectories(uploadDirectory);
+                Path target=uploadDirectory.resolve(filename);
+                if(!ImageIO.write(image,format,target.toFile()))
+                    throw new IOException("No image encoder available");
+                p.setImage("/uploads/"+filename);
+            }
             p.setListingStatus("PENDING");
             p.setListingReviewNote(null);
             products.save(p);
