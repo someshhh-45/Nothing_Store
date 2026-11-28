@@ -1,6 +1,7 @@
 /* Product detail routing and rendering. Dependencies are injected by the storefront. */
-window.createProductDetails = function({$,getCatalog,productById,productVariants,canShowProductPhoto,chooseIcon,sellerLabel,money,itemPrice,request,addItem,changeQty,checkout,saveToWishlist,showReviews}){
 'use strict';
+window.createProductDetails = function({$,getCatalog,productById,productVariants,canShowProductPhoto,chooseIcon,sellerLabel,money,itemPrice,request,addItem,changeQty,checkout,saveToWishlist,showReviews}){
+
 let detailVersion=0;
 const detailHomeTitle=document.title;
 function routeProduct(){
