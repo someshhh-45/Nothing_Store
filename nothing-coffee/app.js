@@ -159,7 +159,7 @@ function updateCart(){
  $('cartItems').innerHTML=items.length?items.map(([id,q])=>{
    const p=productById(id);const thumb=p.image&&safeProductImage(p.image)?'<img data-product-image="'+escape(id)+'" loading="lazy" src="'+escape(p.image)+'" alt="'+escape(p.name)+'">':chooseIcon(p);return '<div class="cart-row"><div class="cart-icon">'+thumb+'</div><div><strong>'+escape(p.name)+'</strong><small>'+escape(p.variantLabel?('SIZE '+p.variantLabel+' · '):'')+escape(p.category)+' · '+escape(p.city||'India')+'</small><div class="qty"><button type="button" data-qty="'+id+'" data-delta="-1" aria-label="Decrease quantity">−</button><b>'+q+'</b><button type="button" data-qty="'+id+'" data-delta="1" aria-label="Increase quantity">+</button></div></div><div class="cart-price">'+money(itemPrice(p)*q)+'</div></div>';
  }).join(''):'<div class="empty-state"><strong>YOUR BAG IS EMPTY.</strong><p>Some good stuff is waiting for you.</p></div>';
- $('cartSyncStatus').textContent=user?'Saved to your PostgreSQL cart':'Sign in or create an account to add items';
+ $('cartSyncStatus').textContent=user?'Saved to your cart':'Sign in or create an account to add items';
  $('checkoutBtn').disabled=!count||cartBusy;
  bindImageFallbacks($('cartItems'));
  document.querySelectorAll('[data-qty]').forEach(el=>el.onclick=()=>changeQty(el.dataset.qty,Number(el.dataset.delta)));
@@ -218,15 +218,15 @@ function drawProducts(){
    (Number(p.stock)>0&&Number(byGroup.get(key).stock)>0&&itemPrice(p)<itemPrice(byGroup.get(key))))byGroup.set(key,p);
  }
  const shown=[...byGroup.values()];
- $('resultCount').textContent=shown.length+' ITEM'+(shown.length===1?'':'S')+' IN THIS EDIT';
+ $('resultCount').textContent=shown.length+' item'+(shown.length===1?'':'S')+' found';
  $('emptyState').hidden=shown.length>0;
  $('productGrid').innerHTML=shown.map(p=>{
   const variants=productVariants(p),sized=Boolean(p.variantGroup)&&variants.length>1,multiSeller=!p.variantGroup&&variants.length>1,stock=variants.reduce((n,v)=>n+Number(v.stock||0),0),safeId=Number(p.productId);
   let image=productArtwork(p);
   if(p.image&&canShowProductPhoto(p))image='<img data-product-image="'+safeId+'" loading="lazy" decoding="async" src="'+escape(p.image)+'" alt="'+escape(p.variantGroup||p.name)+' — illustrative photography">';
-  const action=stock<1?'SOLD OUT':sized?'CHOOSE SIZE ↗':multiSeller?'COMPARE SELLERS ↗':'ADD TO BAG +';
+  const action=stock<1?'SOLD OUT':sized?'Choose size':multiSeller?'Compare sellers':'Add to cart';
   return '<article class="product-card"><div class="product-visual" style="--tone:'+(tones[p.category]||'#e7f0ed')+'"><span class="tag">'+(stock>0?'● IN STOCK':'SOLD OUT')+'</span>'+image+
-   '<button type="button" class="quick-view" data-quick="'+safeId+'" aria-label="View product '+escape(p.variantGroup||p.name)+'">VIEW PRODUCT ↗</button></div><div class="product-info"><button type="button" class="save-button" data-save="'+safeId+'" aria-label="Save to wishlist">♡ SAVE</button><div class="brand-tag">'+escape(p.brand||'NOTHING SELECT')+'</div><div class="meta"><span>'+escape(p.category)+'</span><span>⌖ '+escape(p.city||'India')+'</span></div><h3><a href="#product/'+safeId+'">'+escape(p.variantGroup||p.name)+'</a></h3><p class="seller-byline">SOLD BY · '+escape(sellerLabel(p))+'</p><p class="description">'+escape(p.description)+'</p><div class="product-bottom"><strong class="price">'+money(itemPrice(p))+'</strong><button class="add-button" data-add="'+safeId+'" '+(stock<1?'disabled':'')+'>'+action+'</button></div></div></article>';
+   '<button type="button" class="quick-view" data-quick="'+safeId+'" aria-label="View product '+escape(p.variantGroup||p.name)+'">View details</button></div><div class="product-info"><button type="button" class="save-button" data-save="'+safeId+'" aria-label="Save to wishlist">♡ SAVE</button><div class="brand-tag">'+escape(p.brand||'NOTHING SELECT')+'</div><div class="meta"><span>'+escape(p.category)+'</span><span>⌖ '+escape(p.city||'India')+'</span></div><h3><a href="#product/'+safeId+'">'+escape(p.variantGroup||p.name)+'</a></h3><p class="seller-byline">Sold by '+escape(sellerLabel(p))+'</p><p class="description">'+escape(p.description)+'</p><div class="product-bottom"><strong class="price">'+money(itemPrice(p))+'</strong><button class="add-button" data-add="'+safeId+'" '+(stock<1?'disabled':'')+'>'+action+'</button></div></div></article>';
  }).join('');
  bindImageFallbacks($('productGrid'));
  $('productGrid').querySelectorAll('.product-visual').forEach(el=>el.onclick=e=>{if(!e.target.closest('button'))showQuickView(el.querySelector('[data-quick]').dataset.quick)});
@@ -240,7 +240,7 @@ function drawProducts(){
 async function applyFilters(){
  const sequence=++searchRequestSeq;
  if(!catalog.length){
-  $('sourceStatus').textContent='● CATALOG NOT READY';
+  $('sourceStatus').textContent='Products unavailable';
   $('resultCount').textContent='WAITING FOR CATALOG';
   $('emptyState').hidden=true;
   return;
@@ -253,7 +253,7 @@ async function applyFilters(){
   if(category!=='All')params.set('category',category);
   if(city)params.set('city',city);
   if(range){params.set('minPrice',String(min));params.set('maxPrice',String(max))}
-  $('sourceStatus').textContent='● SEARCHING OPENSEARCH…';
+  $('sourceStatus').textContent='Searching…';
   try{
    const ids=[],seen=new Set();let page=0,total=Infinity;
    while(page<10&&page*100<total){
@@ -287,16 +287,16 @@ async function applyFilters(){
 
    if(!products.length){
     products=[];
-    $('sourceStatus').textContent=products.length?'● POSTGRESQL CATALOG MATCH':'● NO MATCHES';
-   }else $('sourceStatus').textContent='● OPENSEARCH + LIVE LISTINGS';
+    $('sourceStatus').textContent=products.length?'Results':'No matches';
+   }else $('sourceStatus').textContent='Results';
   }catch(e){
    if(sequence!==searchRequestSeq)return;
    products=filterCatalogLocally(catalog,city,range,brand);
    products=searchText?localCatalogSearch(products,searchText):products;
-   $('sourceStatus').textContent='● CATALOG SEARCH · OPENSEARCH UNAVAILABLE';
+   $('sourceStatus').textContent='Results may be limited';
    console.warn('OpenSearch unavailable; using current PostgreSQL catalog:',e.message);
   }
- }else $('sourceStatus').textContent='● LIVE POSTGRESQL INVENTORY';
+ }else $('sourceStatus').textContent='Available products';
  if(sequence!==searchRequestSeq)return;
  if(brand)products=products.filter(p=>(p.brand||'NOTHING SELECT')===brand);
  if(sort==='price-asc')products.sort((a,b)=>itemPrice(a)-itemPrice(b));
@@ -314,7 +314,17 @@ function setCategory(name){
 }
 function setupFilters(){
  const chosenCity=$('cityFilter').value,chosenBrand=$('brandFilter').value;
- const categories=['All',...new Set(catalog.map(p=>p.category))];
+ const categories=['All',...new Set(catalog.map(p=>p.category).filter(Boolean))];
+ const nav=$('categoryNavigation'),tiles=$('categoryTiles');
+ nav.replaceChildren();tiles.replaceChildren();
+ for(const c of categories){
+  const button=document.createElement('button');button.type='button';button.textContent=c==='All'?'All products':c;button.onclick=()=>setCategory(c);nav.append(button);
+  if(c==='All')continue;
+  const tile=document.createElement('button');tile.type='button';tile.className='market-category';tile.onclick=()=>setCategory(c);
+  const sample=catalog.find(p=>p.category===c&&canShowProductPhoto(p));
+  if(sample){const img=document.createElement('img');img.src=sample.image;img.alt='';img.loading='lazy';img.onerror=()=>img.remove();tile.append(img)}
+  const name=document.createElement('span');name.textContent=c;tile.append(name);tiles.append(tile);
+ }
  $('categoryChips').innerHTML=categories.map(c=>'<button class="chip '+(c===category?'active':'')+'" data-category="'+escape(c)+'">'+escape(c).toUpperCase()+'</button>').join('');
  document.querySelectorAll('[data-category]').forEach(x=>x.onclick=()=>setCategory(x.dataset.category));
  const brands=[...new Set(catalog.map(p=>p.brand||'NOTHING SELECT'))].sort();
@@ -334,7 +344,7 @@ function setupFilters(){
 
 async function loadCatalog(attempt=0){
  try{
-  $('sourceStatus').textContent='● CONNECTING TO SPRING BOOT…';
+  $('sourceStatus').textContent='Loading products…';
   const data=await request('/api/store/catalog');
   if(!Array.isArray(data))throw new Error('Invalid catalog response');
   catalog=data.filter(p=>p&&p.productId!=null).map(p=>({...p,price:Number(p.price),stock:Number(p.stock)}));
@@ -342,15 +352,15 @@ async function loadCatalog(attempt=0){
   if(!catalog.length){
    // An empty 200 response during Java startup must not look like a valid 0-result search.
    if(attempt<6){
-    $('productGrid').innerHTML='<div class="loading-card">Spring Boot is starting and loading demo products… (retry '+(attempt+1)+'/6)</div>';
-    $('sourceStatus').textContent='● WAITING FOR CATALOG SEED';
+    $('productGrid').innerHTML='<div class="loading-card">Loading products… ('+(attempt+1)+'/6)</div>';
+    $('sourceStatus').textContent='Loading products…';
     await new Promise(resolve=>setTimeout(resolve,1800));
     return loadCatalog(attempt+1);
    }
-   $('sourceStatus').textContent='● CATALOG EMPTY · NEEDS ATTENTION';
-   $('resultCount').textContent='NO PRODUCT RECORDS RETURNED';
+   $('sourceStatus').textContent='Catalog unavailable';
+   $('resultCount').textContent='No products available';
    $('emptyState').hidden=true;
-   $('productGrid').innerHTML='<div class="loading-card"><strong>THE CATALOG IS NOT READY.</strong><p>The API returned zero products. This is a database/seed issue, not a search filter. From the project root run: <code>bash scripts/repair-marketplace.sh</code></p><button type="button" id="retryCatalog" class="outline-button">RETRY CATALOG ↻</button></div>';
+   $('productGrid').innerHTML='<div class="loading-card"><strong>Products are temporarily unavailable.</strong><p>Please try again shortly.</p><button type="button" id="retryCatalog" class="outline-button">RETRY CATALOG ↻</button></div>';
    $('retryCatalog').onclick=()=>loadCatalog(0);
    return;
   }
@@ -359,16 +369,16 @@ async function loadCatalog(attempt=0){
   await applyFilters();updateCart();routeProduct();
  }catch(e){
   if(attempt<4){
-   $('sourceStatus').textContent='● WAITING FOR API…';
-   $('productGrid').innerHTML='<div class="loading-card">Spring Boot API initializing… retry '+(attempt+1)+'/4</div>';
+   $('sourceStatus').textContent='Loading products…';
+   $('productGrid').innerHTML='<div class="loading-card">Loading products… '+(attempt+1)+'/4</div>';
    await new Promise(resolve=>setTimeout(resolve,1800));
    return loadCatalog(attempt+1);
   }
-  $('sourceStatus').textContent='● BACKEND UNAVAILABLE';
+  $('sourceStatus').textContent='Store unavailable';
   $('emptyState').hidden=true;
-  $('productGrid').innerHTML='<div class="loading-card"><strong>BACKEND CONNECTION FAILED.</strong><p>'+escape(e.message)+'</p><button id="retryCatalog" type="button" class="outline-button">TRY AGAIN ↻</button></div>';
+  $('productGrid').innerHTML='<div class="loading-card"><strong>Unable to load products.</strong><p>'+escape(e.message)+'</p><button id="retryCatalog" type="button" class="outline-button">TRY AGAIN ↻</button></div>';
   $('retryCatalog').onclick=()=>loadCatalog(0);
-  notify('Cannot load Spring Boot catalog. Check Docker logs.',true);
+  notify('Unable to load products. Please try again.',true);
  }
 }
 async function loadServerCart(){
@@ -562,7 +572,7 @@ async function logout(){
  // Do not transfer one customer's bag to the next shopper on the same device.
  clearLegacyGuestCart();
  syncAccountButtons();await applyFilters();updateCart();
- notify('Signed out. Your saved account bag remains in PostgreSQL.');
+ notify('Signed out. Your cart is saved.');
 }
 function syncSellerNavigation(session){
  const roles=session?.roles||[];
@@ -661,7 +671,7 @@ async function retailerAction(){
  try{
   await loadRetailerStatus();
   if(retailerStatus==='APPROVED'){
-   const result=await showDialog('RETAILER ACCOUNT APPROVED',[{name:'status',label:'APPROVED · '+retailerDiscount+'% DISCOUNT ON ALL STORE ITEMS',placeholder:'THANK YOU'}],'CLOSE');
+   const result=await showDialog('RETAILER ACCOUNT APPROVED',[{name:'status',label:'APPROVED · '+retailerDiscount+'% DISCOUNT ON ALL STORE itemS',placeholder:'THANK YOU'}],'CLOSE');
    return;
   }
   if(retailerStatus==='PENDING'){
@@ -1022,7 +1032,7 @@ async function selectDeliveryAddress(addresses){
  return new Promise(resolve=>{
   const d=$('modal'),root=$('modalContent');d.oncancel=null;root.replaceChildren();
   const heading=document.createElement('h2');heading.textContent='WHERE SHOULD IT GO?';root.append(heading);
-  const intro=document.createElement('p');intro.textContent='Choose a saved delivery address or add another one. Your selected address is verified by Spring Boot.';root.append(intro);
+  const intro=document.createElement('p');intro.textContent='Choose a saved delivery address or add another one. Your address will be checked at checkout.';root.append(intro);
   const list=document.createElement('div');list.className='address-choices';root.append(list);
   let finished=false;
   const done=value=>{if(finished)return;finished=true;d.close();resolve(value)};
@@ -1288,7 +1298,7 @@ async function changeInventory(productId,seller,type){
   await request('/api/'+section+'/products/'+encodeURIComponent(productId)+'/'+type,{
    method:'PUT',body:JSON.stringify(type==='stock'?{quantity:n}:{percent:n})
   });
-  notify('Inventory changes saved in PostgreSQL.');
+  notify('Inventory updated.');
   await loadCatalog();await showInventoryPanel(seller);
  }catch(e){notify('Inventory update failed: '+e.message,true)}
 }
@@ -1402,7 +1412,7 @@ async function createInventoryListing(seller){
        await loadCatalog();await showInventoryPanel(seller);return;
       }
      }
-     notify(seller?'Product submitted for admin review'+(photo?' with photo':'')+'.':'New admin product saved to PostgreSQL.');
+     notify(seller?'Product submitted for admin review'+(photo?' with photo':'')+'.':'Product saved.');
      await loadCatalog();await showInventoryPanel(seller);
     }catch(e){notify('Product creation failed: '+e.message,true)}
    };
@@ -1517,7 +1527,7 @@ async function customerSellerFulfillments(orderId){
   if(!rows.length){const empty=document.createElement('p');empty.textContent='No independent seller shipments are recorded for this order.';root.append(empty)}
   for(const row of rows){
    const item=document.createElement('section');item.className='review-card';
-   const seller=document.createElement('strong');seller.textContent='SOLD BY · '+(row.sellerName||'Independent seller');
+   const seller=document.createElement('strong');seller.textContent='Sold by '+(row.sellerName||'Independent seller');
    const stage=document.createElement('p');stage.textContent='Status: '+trackingLabel(row.stage);
    item.append(seller,stage);
    if(row.carrier&&row.trackingNumber){
@@ -1839,7 +1849,7 @@ async function showInventoryPanel(seller){
   const d=$('modal'),root=$('modalContent');if(d.open)d.close();d.oncancel=null;root.replaceChildren();
   const heading=document.createElement('h2');heading.textContent=seller?'SELLER INVENTORY':'MARKETPLACE INVENTORY';
   root.append(heading);
-  const info=document.createElement('p');info.textContent='Manage stock and discounts directly in PostgreSQL. Listed prices and cart totals are recalculated by Spring Boot.';
+  const info=document.createElement('p');info.textContent='Manage stock and pricing for your listings.';
   root.append(info);
   if(seller){
    const [summary,profile]=await Promise.all([
@@ -2015,7 +2025,7 @@ async function showOfferAdmin(){
   const offers=await request('/api/admin/offers');
   const d=$('modal'),root=$('modalContent');if(d.open)d.close();d.oncancel=null;root.replaceChildren();
   const h=document.createElement('h2');h.textContent='CAMPAIGNS & COUPONS';root.append(h);
-  const intro=document.createElement('p');intro.textContent='Create real PostgreSQL-backed offers with a cart spend range, validity and redemption limits. Discounts are rechecked at checkout.';root.append(intro);
+  const intro=document.createElement('p');intro.textContent='Create offers with spending requirements, validity and redemption limits.';root.append(intro);
   const create=document.createElement('button');create.className='primary-choice';create.textContent='+ CREATE OFFER';
   create.onclick=async()=>{
    d.close();

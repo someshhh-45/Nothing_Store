@@ -1,0 +1,25 @@
+/* Marketplace presentation layer; existing checkout and admin controls are retained. */
+:root{--paper:#f5f6f8;--ink:#172033;--soft:#64748b;--line:#e2e6ed;--acid:#d7f64b;--font:'DM Sans',system-ui,sans-serif;--head:'DM Sans',system-ui,sans-serif}
+body{background:var(--paper)}
+body [hidden]{display:none!important}
+.topbar{background:#fff;color:var(--ink);border:0;min-height:76px;padding:14px clamp(16px,3vw,48px);gap:22px;box-shadow:0 1px 5px #17203312}
+.brand-stack small{color:#64748b}.mark{border-radius:10px}
+.search-header{background:#f0f3f8;border:1px solid #e2e6ed;border-radius:9px;max-width:none;height:46px}
+.search-header input{color:var(--ink);font-size:14px}.search-header input::placeholder{color:#64748b}.search-lens{color:#64748b}
+.search-go{border-radius:0 8px 8px 0;font-size:13px;letter-spacing:0}
+.header-right{gap:12px}.nav-button{color:var(--ink);font-size:12px;letter-spacing:0;font-weight:600}.nav-button:hover{color:#526800}
+.cart-launch{background:var(--ink);color:white;border:0;border-radius:8px;letter-spacing:0}
+.category-nav{background:white;color:var(--ink);border-bottom:1px solid var(--line);padding:0 clamp(16px,3vw,48px)}
+.category-nav a,.category-nav button{border:0;font-size:13px;letter-spacing:0;padding:13px 18px;font-weight:600}.category-nav button:hover{color:#526800;background:#f5f6f8}
+.market-categories,.catalog-section,.market-business,.offers-section{margin:16px auto;max-width:1500px;width:calc(100% - 32px);background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2vw,28px)}
+.market-categories h2,.section-heading h2,.offers-heading h2,.market-business h2{font:700 24px/1.3 var(--font);letter-spacing:-.03em;margin:0 0 16px;color:var(--ink)}
+.market-category-grid{display:flex;gap:16px;overflow-x:auto;padding:4px 0}
+.market-category{flex:0 0 124px;border:0;background:white;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px;font-weight:600;padding:8px;border-radius:10px}
+.market-category:hover{background:#f0f3f8}.market-category img{width:80px;height:80px;object-fit:contain;border-radius:50%;background:#f5f6f8}
+.section-heading{margin-bottom:12px}.filter-bar{border-top:0;gap:12px}.chip{border-radius:20px;font-size:12px;letter-spacing:0;font-weight:600}.filter-selects select{border-radius:6px;font-size:13px}.result-count{font-size:12px;letter-spacing:0;font-weight:500}
+.product-grid{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}.product-card{border-radius:10px;overflow:hidden;border:1px solid var(--line)}.product-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px #17203312}
+.product-visual{aspect-ratio:1.12;background:#fafbfc}.product-visual img{object-fit:contain;padding:14px}.product-card:hover .product-visual img{transform:scale(1.03)}
+.product-info{padding:14px}.product-info h3{font:600 15px/1.4 var(--font);letter-spacing:0}.product-info .description{font-size:12px;margin-bottom:10px;min-height:0}.product-info .meta{letter-spacing:0;font-weight:500}.price{font:700 20px var(--font)}.add-button,.quick-view{border-radius:6px;letter-spacing:0}.product-visual .tag{border-radius:4px;letter-spacing:0}.catalog-footnote{font-size:11px;color:#64748b}
+.market-business{display:flex;justify-content:space-between;align-items:center;gap:16px}.market-business p{margin:0;color:#64748b}.primary-link{border-radius:8px;letter-spacing:0}.footer{padding:24px clamp(16px,3vw,48px);background:#172033;color:white}.footer-top{padding:0;gap:16px}.footer-bottom{margin-top:16px}
+.product-details-page{background:white;border-radius:12px;margin:16px auto;width:calc(100% - 32px)}.product-details-page .quick-photo{background:#f8fafc;border-radius:10px}.pdp-card{border-radius:8px;border-color:var(--line)}.pdp-card:hover{box-shadow:0 5px 14px #17203312}
+@media(max-width:760px){.topbar{flex-wrap:wrap;gap:10px}.search-header{order:3;flex-basis:100%}.header-right{margin-left:auto;gap:8px}.nav-button{font-size:11px}.product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.product-info{padding:10px}.product-bottom{flex-wrap:wrap}.market-business{align-items:flex-start;flex-direction:column}.market-category{flex-basis:100px}.market-category img{width:64px;height:64px}}

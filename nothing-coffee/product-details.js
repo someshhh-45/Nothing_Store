@@ -27,8 +27,8 @@ function renderProductPage(id){
  document.title=p.name+' | Nothing Market';
  const variants=productVariants(p);let selected=p;
  const multipleSellers=!p.variantGroup&&variants.length>1;
- const breadcrumb=document.createElement('a');breadcrumb.href='#catalog';breadcrumb.textContent='← BACK TO COLLECTION';root.append(breadcrumb);
- const title=document.createElement('h2');title.textContent='THE DETAIL / '+(p.brand||'NOTHING SELECT');root.append(title);
+ const breadcrumb=document.createElement('a');breadcrumb.href='#catalog';breadcrumb.textContent='← All products';root.append(breadcrumb);
+ const title=document.createElement('h2');title.textContent=''+(p.brand||'NOTHING SELECT');root.append(title);
  const panel=document.createElement('div');panel.className='quick-panel';
  const picture=document.createElement('div');picture.className='quick-photo';
  if(p.image&&canShowProductPhoto(p)){
@@ -46,14 +46,14 @@ function renderProductPage(id){
  const sizeGuide=document.createElement('p');sizeGuide.className='size-guide';
  const optionButtons=document.createElement('div');optionButtons.className='size-options';
  const add=document.createElement('button');add.className='primary-choice';
- const buy=document.createElement('button');buy.className='outline-button';buy.textContent='BUY NOW';
+ const buy=document.createElement('button');buy.className='outline-button';buy.textContent='Buy now';
  function renderSelection(){
   deliverySequence++;deliveryMessage.textContent='';
-  soldBy.textContent='SOLD BY · '+sellerLabel(selected);
+  soldBy.textContent='Sold by '+sellerLabel(selected);
   price.textContent=money(itemPrice(selected));
   stock.textContent=selected.city+' · '+selected.stock+' in stock'+(selected.footLengthCm?' · approx. foot length '+selected.footLengthCm+' cm':'');
   add.textContent=selected.stock>0?'ADD '+selected.variantLabel?.toUpperCase?.()+' TO BAG ↗':'SOLD OUT';
-  if(!selected.variantLabel)add.textContent=selected.stock>0?'ADD TO BAG ↗':'SOLD OUT';
+  if(!selected.variantLabel)add.textContent=selected.stock>0?'Add to cart':'SOLD OUT';
   add.disabled=selected.stock<=0;buy.disabled=add.disabled;
   for(const b of optionButtons.querySelectorAll('button')){
    const v=variants.find(x=>String(x.productId)===b.dataset.variant);
@@ -92,7 +92,7 @@ function renderProductPage(id){
   optionsWrap.append(age);
  }
  const deliveryBox=document.createElement('div');deliveryBox.className='quick-delivery-check';
- const deliveryLabel=document.createElement('label');deliveryLabel.textContent='CHECK DELIVERY PIN';
+ const deliveryLabel=document.createElement('label');deliveryLabel.textContent='Delivery PIN code';
  const deliveryPin=document.createElement('input');deliveryPin.type='text';deliveryPin.inputMode='numeric';
  deliveryPin.maxLength=6;deliveryPin.placeholder='560001';deliveryPin.setAttribute('aria-label','Delivery PIN code');
  const deliveryButton=document.createElement('button');deliveryButton.type='button';deliveryButton.textContent='CHECK';
@@ -113,21 +113,21 @@ function renderProductPage(id){
  };
  deliveryBox.append(deliveryLabel,deliveryPin,deliveryButton,deliveryMessage);
  const details=document.createElement('p');details.className='size-guide';
- details.textContent='Item stock and price are verified by Spring Boot at checkout. Photos are representative.';
+ details.textContent='Price and availability are confirmed at checkout. Images are illustrative.';
  add.onclick=async()=>{
   const picked=selected;
   await addItem(picked.productId);
  };
- const save=document.createElement('button');save.type='button';save.className='outline-button';save.textContent='♡ SAVE TO WISHLIST';
+ const save=document.createElement('button');save.type='button';save.className='outline-button';save.textContent='♡ Save to wishlist';
  save.onclick=async()=>{await saveToWishlist(selected.productId)};
  buy.onclick=async()=>{if(await changeQty(selected.productId,1))await checkout()};
  const reviews=document.createElement('button');reviews.type='button';reviews.className='outline-button';
- reviews.textContent='READ / WRITE REVIEWS';reviews.onclick=()=>showReviews(selected.productId);
+ reviews.textContent='Customer reviews';reviews.onclick=()=>showReviews(selected.productId);
  const similar=document.createElement('button');similar.type='button';similar.className='outline-button';
- similar.textContent='SIMILAR PICKS ↓';similar.onclick=()=>related.scrollIntoView({behavior:'smooth'});
+ similar.textContent='Similar products ↓';similar.onclick=()=>related.scrollIntoView({behavior:'smooth'});
  info.append(heading,desc,soldBy,optionsWrap,stock,price,deliveryBox,details,add,buy,save,reviews,similar);panel.append(picture,info);root.append(panel);
  const related=document.createElement('section');related.className='pdp-related';
- const relatedTitle=document.createElement('h2');relatedTitle.textContent='SIMILAR PRODUCTS';related.append(relatedTitle);
+ const relatedTitle=document.createElement('h2');relatedTitle.textContent='Similar products';related.append(relatedTitle);
  const grid=document.createElement('div');grid.className='pdp-grid';related.append(grid);root.append(related);
  const key=x=>String(x.variantGroup||x.catalogProductId||x.productId);
  const seen=new Set([key(p)]);
