@@ -1,5 +1,9 @@
 # Nothing Market
 
+**[Live demo — Nothing Market](https://nothing-marketplace-wn95.onrender.com)**
+
+Hosted on Render's free tier. Cold starts may delay the first request; catalog availability is still being verified.
+
 **An event-driven, multi-vendor e-commerce platform built with Java and Spring Boot.**
 
 ![Java](https://img.shields.io/badge/Java-21-ED8B00)
